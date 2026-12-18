@@ -10,7 +10,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
@@ -21,21 +20,18 @@ jobs:
 
       - name: Extract Project
         run: |
+          mkdir -p project
           unzip -q LOST_WORLD_ANDROID_APK_PROJECT.zip -d project
+          echo "=== PROJECT FILES ==="
+          find project -type f \( -name "settings.gradle" -o -name "settings.gradle.kts" -o -name "build.gradle" -o -name "build.gradle.kts" -o -name "gradlew" \) -print
 
-      - name: Build APK
+      - name: Check Project
         run: |
-          GRADLEW=$(find project -type f -name gradlew -print -quit)
-          if [ -z "$GRADLEW" ]; then
-            echo "Gradle wrapper not found"
-            exit 1
-          fi
-          chmod +x "$GRADLEW"
-          cd "$(dirname "$GRADLEW")"
-          ./gradlew assembleDebug
+          echo "ZIP files:"
+          find project -maxdepth 3 -type f | head -100
 
-      - name: Upload APK
+      - name: Upload Diagnostic
         uses: actions/upload-artifact@v4
         with:
-          name: LOST-WORLD-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          name: PROJECT-DIAGNOSTIC
+          path: project/
